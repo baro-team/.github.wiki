@@ -1,5 +1,3 @@
-# ElastiCache Valkey로 Redis GEO 캐시 인프라 구성하기
-
 > 배차 가능한 차량 위치를 빠르게 찾기 위해  
 > Redis GEO 기반 캐시 인프라를 AWS에 구성한 과정 정리
 
