@@ -90,7 +90,7 @@ MSK가 운영 편의성 면에서 더 좋은 선택지라는 점은 분명했다
 
 ---
 
-## Kafka Broker는 웹 서버처럼 가볍게 다루기 어려웠다
+## Kafka Broker는 웹 서버처럼 가볍게 다루기 어렵다
 
 일반적인 API 서버는 비교적 단순하게 운영할 수 있다.
 
@@ -109,7 +109,7 @@ task IP가 바뀌어도 큰 문제가 없는 경우가 많다.
 
 그래서 API 서버는 “죽으면 다시 띄우면 된다”는 방식으로 운영하기 쉽다.
 
-Kafka broker는 조금 달랐다.
+Kafka broker는 조금 다르다.
 
 Kafka broker는 topic 데이터를 디스크에 저장하고, producer와 consumer가 접속할 broker 주소도 안정적으로 제공해야 한다.  
 현재 프로젝트는 단일 broker 구성이지만, 이 단일 broker도 broker ID, log directory, advertised listener가 흔들리면 producer/consumer 연결에 영향을 줄 수 있다.
@@ -138,14 +138,13 @@ API 서버나 worker를 운영할 때는 이 장점이 크게 느껴진다.
 - API server
 - batch worker
 - notification worker
-- control-service 같은 Kafka producer application
-- dispatch-service 같은 Kafka consumer application
+- Kafka producer / consumer
 ```
 
 이런 애플리케이션은 task가 죽어도 새 task가 뜨면 된다.  
 CPU나 메모리 사용량을 보고 scale out, scale in하기도 쉽다.
 
-그런데 Kafka broker는 조금 달랐다.
+그런데 Kafka broker는 조금 다르다.
 
 Kafka broker에는 “새 task를 빨리 띄우는 것”보다 “같은 broker가 같은 정체성과 같은 데이터를 계속 유지하는 것”이 더 중요했다.
 
@@ -815,13 +814,8 @@ MSK도 좋은 선택지였다.
 서울 리전 기준으로 Kafka 인프라를 24시간 유지한다고 보면 MSK는 broker instance, storage, 데이터 전송량, Serverless의 cluster-hour 같은 비용이 계속 붙는다.  
 현재 규모에서 managed Kafka를 쓰기에는 고정비가 부담스러웠다.
 
-그래서 우리는 최종적으로 이렇게 결정했다.
+그래서 최종적으로 이렇게 결정했다.
 
 > **Kafka client application은 ECS Fargate에 올리고, Kafka broker는 EC2 단일 broker로 구축한다.**
 
-이번 결정은 “직접 운영이 무조건 더 좋아서” 내린 결정은 아니었다.  
-운영 편의성만 보면 MSK가 더 편하다.  
-다만 현재 프로젝트 규모와 비용을 생각했을 때 EC2 단일 broker가 더 현실적이었다.
-
-결과적으로 EC2에 Kafka broker를 올리면서 broker ID, EBS volume, listener 설정, Cloud Map 연결까지 직접 확인할 수 있었다.  
-비용을 줄이기 위해 선택한 구조였지만, Kafka broker가 왜 일반 API 서버처럼 가볍게 다루기 어려운지도 같이 이해할 수 있었다.
+운영 편의성만 보면 MSK가 더 편하지만, 현재 프로젝트 규모와 비용을 생각했을 때 EC2 단일 broker가 더 현실적이었다.
